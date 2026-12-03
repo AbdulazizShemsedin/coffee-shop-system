@@ -1,7 +1,10 @@
 # Buna House — Backend API Contract (v1)
 
-All frontend data access goes through the `CafeApiClient` interface (`src/lib/api/client.ts`).
-By default (`NEXT_PUBLIC_USE_MOCKS=true`), `MockCafeApi` fulfills requests locally with realistic validation, latency simulation, and persisted state. Setting `NEXT_PUBLIC_USE_MOCKS=false` and `NEXT_PUBLIC_API_BASE_URL` switches to `HttpCafeApi` with zero UI rewrites.
+All frontend data access goes through the `CafeApiClient` interface (`src/lib/api/client.ts`) and the typed domain services (`src/lib/services/index.ts`).
+
+Data mode is centrally controlled in `src/config/data-mode.ts`:
+- `NEXT_PUBLIC_DATA_MODE=mock` (default): uses `MockCafeApi` with `localStorage` persistence and simulated latencies/outcomes.
+- `NEXT_PUBLIC_DATA_MODE=api` + `NEXT_PUBLIC_API_BASE_URL=<url>`: uses `HttpCafeApi` via `fetch`. **Never silently falls back to mock data when the backend fails.** Note that `NEXT_PUBLIC_*` variables are inlined at build time, so rebuild the application when switching modes.
 
 See [openapi.yaml](./openapi.yaml) for the machine-readable OpenAPI 3.1 specification.
 

@@ -16,7 +16,6 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
-import { BottomNav } from '@/components/navigation/BottomNav';
 import { SubPageHeader } from '@/components/navigation/SubPageHeader';
 import { SessionGate } from '@/components/sessions/SessionGate';
 import { SeatTagPill } from '@/components/ui/SeatTagPill';
@@ -83,9 +82,6 @@ export function BillScreen() {
   const setPaymentMethod = useCafeStore((s) => s.setPaymentMethod);
   const submitPayment = useCafeStore((s) => s.submitPayment);
 
-  const [mockOutcome, setMockOutcome] = useState<
-    'SUCCESS' | 'GATEWAY_TIMEOUT' | 'DECLINED'
-  >('SUCCESS');
   const [receiptVisible, setReceiptVisible] = useState(false);
 
   const bill = useBillSummary();
@@ -100,7 +96,7 @@ export function BillScreen() {
 
   const handleConfirmPay = async () => {
     const res = await submitPayment({
-      simulateOutcome: selectedPaymentChannel === 'COUNTER' ? 'SUCCESS' : mockOutcome,
+      simulateOutcome: 'SUCCESS',
     });
     if (res.attempt?.status === 'FAILED') {
       router.push('/bill/failed');
@@ -114,7 +110,7 @@ export function BillScreen() {
   if (receiptVisible && lastPaymentAttempt?.status === 'SUCCESSFUL') {
     return (
       <SessionGate>
-        <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-28">
+        <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-12">
           <SubPageHeader
             title="Payment Receipt"
             onBack={() => setReceiptVisible(false)}
@@ -201,7 +197,6 @@ export function BillScreen() {
               </div>
             </section>
           </main>
-          <BottomNav />
         </div>
       </SessionGate>
     );
@@ -209,26 +204,25 @@ export function BillScreen() {
 
   return (
     <SessionGate>
-      <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-64">
+      <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-44">
         <SubPageHeader title="Payment Detail" backHref="/orders" />
 
         <main className="flex-1 space-y-4 px-4 pt-2">
-          {/* Session Bar */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4EE] px-3 py-1 text-xs font-semibold text-[#256D47]">
-              <span className="h-2 w-2 rounded-full bg-[#256D47]" />
-              {session.status === 'BILL_REQUESTED'
-                ? 'Bill Requested'
-                : 'Dining Active'}
-            </span>
-            <span className="text-xs font-semibold text-[#8D8179]">
-              Session {session.sessionCode}
-            </span>
-          </div>
+          {/* Top Checkout Summary Card matching reference */}
+          <section className="rounded-[22px] border border-[#EAE2D7] bg-white p-4 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4EE] px-2.5 py-1 text-[11px] font-semibold text-[#256D47]">
+                <span className="h-2 w-2 rounded-full bg-[#256D47]" />
+                {session.status === 'BILL_REQUESTED'
+                  ? 'Bill Requested'
+                  : 'Dining Active'}
+              </span>
+              <span className="text-xs font-semibold text-[#6F635B]">
+                Session {session.sessionCode}
+              </span>
+            </div>
 
-          {/* Checkout Heading */}
-          <div>
-            <h2 className="font-serif-editorial text-[26px] leading-tight font-semibold text-[#1C1512]">
+            <h2 className="mt-2.5 text-[20px] leading-tight font-bold tracking-tight text-[#1C1512]">
               Table {session.tableNumber} Checkout
             </h2>
             <p className="mt-1 text-xs text-[#6F635B]">
@@ -236,18 +230,18 @@ export function BillScreen() {
               {bill.seatBreakdowns.length || 1} seat{' '}
               {bill.seatBreakdowns.length === 1 ? 'tag' : 'tags'}
             </p>
-            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F3ECE2] pt-2.5 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#256D47]">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 {bill.serverVerified
                   ? `Verified by Server ${bill.serverName}`
                   : 'Awaiting Server Verification'}
               </span>
-              <span className="rounded-lg bg-[#F6EFE6] px-2.5 py-1 font-mono text-[11px] font-bold text-[#1C1512]">
+              <span className="font-mono text-xs font-bold text-[#1C1512]">
                 Pairing: {bill.pairingCode}
               </span>
             </div>
-          </div>
+          </section>
 
           {bill.outstandingMinor === 0 ? (
             <section className="rounded-[24px] border border-[#EAE2D7] bg-white px-5 py-10 text-center">
@@ -518,45 +512,14 @@ export function BillScreen() {
                       : `Simulated digital receipt will be paired directly with Table ${session.tableNumber} session (no real financial charge).`}
                   </span>
                 </div>
-
-                {/* Mock Payment Outcome Toggle (only for Online methods when gateway is up) */}
-                {!isOnlineGatewayUnavailable && selectedPaymentChannel === 'ONLINE' && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-[#DDD3C5] bg-[#F6EFE6]/60 px-3 py-2 text-[11px]">
-                    <span className="font-semibold text-[#6F635B]">
-                      Mock Gateway Outcome:
-                    </span>
-                    <div className="flex gap-1.5">
-                      {(
-                        [
-                          ['SUCCESS', 'Success'],
-                          ['GATEWAY_TIMEOUT', 'Timeout'],
-                          ['DECLINED', 'Declined'],
-                        ] as const
-                      ).map(([val, label]) => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setMockOutcome(val)}
-                          className={`rounded-full px-2.5 py-0.5 font-semibold ${
-                            mockOutcome === val
-                              ? 'bg-[#1C1512] text-white'
-                              : 'bg-white text-[#6F635B]'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </section>
             </>
           )}
         </main>
 
-        {/* Sticky Payment Summary & Confirm CTA — preserves clean 16px gap above BottomNav */}
+        {/* Sticky Payment Summary & Confirm CTA anchored cleanly at bottom */}
         {bill.outstandingMinor > 0 && (
-          <div className="fixed bottom-[92px] left-1/2 z-30 w-[calc(100%-2rem)] max-w-[428px] -translate-x-1/2 rounded-[22px] border border-[#EAE2D7] bg-[#FAF7F2]/95 px-4 pt-3 pb-3 shadow-lg backdrop-blur-md">
+          <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-[460px] -translate-x-1/2 border-t border-[#EAE2D7] bg-white px-4 pt-3 pb-4 shadow-lg safe-pb">
             <div className="mb-2.5 flex items-end justify-between gap-2">
               <div>
                 <p className="text-[10px] font-bold tracking-[0.12em] text-[#8D8179] uppercase">
@@ -584,7 +547,7 @@ export function BillScreen() {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('CASH', 'COUNTER')}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#2A1A14] px-5 text-sm font-semibold text-white shadow-lg"
+                className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A1A14] px-5 text-sm font-semibold text-white shadow-md"
               >
                 Online Unavailable — Switch to Counter Settlement
               </button>
@@ -593,19 +556,17 @@ export function BillScreen() {
                 type="button"
                 disabled={isProcessingPayment || bill.subtotalMinor <= 0}
                 onClick={() => void handleConfirmPay()}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#1C1512] px-5 text-[15px] font-semibold text-white shadow-lg transition-transform active:scale-[0.99] disabled:opacity-50"
+                className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#4B3F39] px-5 text-[15px] font-semibold text-white shadow-md transition-transform active:scale-[0.99] disabled:opacity-50"
               >
                 {isProcessingPayment
                   ? 'Processing Payment...'
                   : selectedPaymentChannel === 'COUNTER'
                     ? `Confirm Counter Settlement (${activeMethodMeta.label})`
-                    : `Confirm & Pay with ${activeMethodMeta.label}`}
+                    : `⚡ Confirm & Pay with ${activeMethodMeta.label}`}
               </button>
             )}
-          </div>
+          </footer>
         )}
-
-        <BottomNav />
       </div>
     </SessionGate>
   );

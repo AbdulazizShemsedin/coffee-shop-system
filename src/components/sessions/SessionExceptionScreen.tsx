@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ArrowLeft, ArrowRight, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { STATE_ILLUSTRATION_MAP } from '@/lib/assets/catalog-assets';
 import { QrScannerModal } from './QrScannerModal';
 import { TableSessionStatus } from '@/types/domain';
 
@@ -29,8 +30,8 @@ export function SessionExceptionScreen({
     ? 'Scan the QR code on your table again to keep ordering and reading.'
     : "This table's QR link was rotated or closed. Please ask staff for a new one, or scan once more.";
   const illustrationSrc = isEnded
-    ? '/images/states/session-ended-clock.png'
-    : '/images/states/invalid-qr-cup.png';
+    ? STATE_ILLUSTRATION_MAP.sessionEnded
+    : STATE_ILLUSTRATION_MAP.invalidQr;
   const illustrationAlt = isEnded
     ? 'Illustration of a small table clock beside a potted plant'
     : 'Illustration of a spilled coffee cup';

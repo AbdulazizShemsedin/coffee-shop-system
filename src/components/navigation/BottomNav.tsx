@@ -26,9 +26,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-[428px] -translate-x-1/2 safe-pb"
+      className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-[428px] -translate-x-1/2"
     >
-      <ul className="grid h-[62px] grid-cols-4 items-center rounded-full bg-[#241610] px-2 shadow-2xl">
+      <ul className="grid h-[62px] grid-cols-4 items-center rounded-full bg-[#2B1B14] px-2 shadow-xl">
         {items.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -40,7 +40,7 @@ export function BottomNav() {
                 href={item.href}
                 className={`relative flex h-12 w-full max-w-[76px] flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${
                   isActive
-                    ? 'bg-[#4A4139] text-[#B6E3B0]'
+                    ? 'bg-[#4B433B] text-[#B6E3B0]'
                     : 'text-[#C8BCB4] hover:text-white'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
@@ -55,7 +55,7 @@ export function BottomNav() {
                   {item.badge !== undefined && (
                     <span
                       aria-label={`${item.badge} orders`}
-                      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#2D7E4E] px-1 text-[10px] font-bold text-white tabular-nums shadow-xs"
+                      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#2D7E4E] px-1 text-[10px] font-bold text-white tabular-nums"
                     >
                       {item.badge}
                     </span>

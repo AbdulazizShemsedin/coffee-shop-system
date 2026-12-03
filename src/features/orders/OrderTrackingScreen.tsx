@@ -54,7 +54,6 @@ export function OrderTrackingScreen({ orderId }: OrderTrackingScreenProps) {
   const quickTopUpProduct = useCafeStore((s) => s.quickTopUpProduct);
   const cancelOrder = useCafeStore((s) => s.cancelOrder);
   const callStaff = useCafeStore((s) => s.callStaff);
-  const simulateAdvanceOrder = useCafeStore((s) => s.simulateAdvanceOrder);
 
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
@@ -108,11 +107,6 @@ export function OrderTrackingScreen({ orderId }: OrderTrackingScreenProps) {
     hour: '2-digit',
     minute: '2-digit',
   });
-
-  const nextStage =
-    currentStageIndex >= 0 && currentStageIndex < TRACKING_STAGES.length - 1
-      ? TRACKING_STAGES[currentStageIndex + 1]
-      : undefined;
 
   const recentAssistance = staffRequests.find((r) => r.type === 'ASSISTANCE');
 
@@ -188,23 +182,6 @@ export function OrderTrackingScreen({ orderId }: OrderTrackingScreenProps) {
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-
-                {nextStage && (
-                  <div className="mt-3.5 flex items-center justify-between rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs">
-                    <span className="text-[#6F635B]">
-                      Demo barista simulation
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void simulateAdvanceOrder(order.id, nextStage.status)
-                      }
-                      className="rounded-full bg-[#0F3D2E] px-3 py-1 text-[11px] font-semibold text-white"
-                    >
-                      Mark {nextStage.status}
-                    </button>
-                  </div>
-                )}
               </>
             )}
           </section>

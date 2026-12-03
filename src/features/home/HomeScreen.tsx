@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { SessionGate } from '@/components/sessions/SessionGate';
 import { QrScannerModal } from '@/components/sessions/QrScannerModal';
 import { PausedOrderingBanner } from '@/components/ui/PausedOrderingBanner';
+import { PRODUCT_IMAGE_MAP } from '@/lib/assets/catalog-assets';
 import { selectCartTotals, useCafeStore } from '@/store/cafe-store';
 
 const HERO_CATEGORY_SHORTCUTS = [
@@ -31,7 +32,7 @@ const HERO_SLIDES = [
   {
     id: 'slide-1',
     productSlug: 'iced-cafe-latte',
-    image: '/images/products/iced-cafe-latte.png',
+    image: PRODUCT_IMAGE_MAP['iced-cafe-latte'],
     title: 'Choose what you love',
     subtitle: 'Find your daily handcrafted pour',
     highlightedShortcutIdx: 1,
@@ -39,7 +40,7 @@ const HERO_SLIDES = [
   {
     id: 'slide-2',
     productSlug: 'buna-traditional',
-    image: '/images/products/buna-traditional.png',
+    image: PRODUCT_IMAGE_MAP['buna-traditional'],
     title: 'Ceremonial Buna roast',
     subtitle: 'Slow-brewed Sidama & Yirgacheffe',
     highlightedShortcutIdx: 0,
@@ -47,7 +48,7 @@ const HERO_SLIDES = [
   {
     id: 'slide-3',
     productSlug: 'ginger-tea',
-    image: '/images/products/ginger-tea.png',
+    image: PRODUCT_IMAGE_MAP['ginger-tea'],
     title: 'Warm botanical steeps',
     subtitle: 'Fresh ginger, cinnamon & highland honey',
     highlightedShortcutIdx: 2,
@@ -55,7 +56,7 @@ const HERO_SLIDES = [
   {
     id: 'slide-4',
     productSlug: 'butter-croissant',
-    image: '/images/products/butter-croissant.png',
+    image: PRODUCT_IMAGE_MAP['butter-croissant'],
     title: 'Fresh morning bakehouse',
     subtitle: 'Flaky croissants & warm Chechebsa',
     highlightedShortcutIdx: 3,

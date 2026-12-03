@@ -348,7 +348,7 @@ export function CartScreen() {
         </main>
 
         {cart.length > 0 && (
-          <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-[460px] -translate-x-1/2 border-t border-[#EAE2D7] bg-[#FAF7F2]/95 px-4 pt-3 pb-3 backdrop-blur-md safe-pb">
+          <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-[460px] -translate-x-1/2 border-t border-[#EAE2D7] bg-[#FAF7F2] px-4 pt-3 pb-3 safe-pb">
             <button
               type="button"
               disabled={isPaused || isSubmittingOrder || !isOnline}

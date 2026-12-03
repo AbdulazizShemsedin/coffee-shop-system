@@ -3,8 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronRight, ReceiptText } from 'lucide-react';
-import { BottomNav } from '@/components/navigation/BottomNav';
+import { ChevronRight, Lock, ReceiptText } from 'lucide-react';
 import { SubPageHeader } from '@/components/navigation/SubPageHeader';
 import { SessionGate } from '@/components/sessions/SessionGate';
 import { PausedOrderingBanner } from '@/components/ui/PausedOrderingBanner';
@@ -32,7 +31,7 @@ export function MyOrdersScreen() {
 
   return (
     <SessionGate>
-      <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-44">
+      <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-28">
         <SubPageHeader title="My Orders" backHref="/menu" />
 
         <main className="flex-1 space-y-4 px-4 pt-2">
@@ -179,11 +178,11 @@ export function MyOrdersScreen() {
         </main>
 
         {billableOrders.length > 0 && (
-          <div className="fixed bottom-[94px] left-1/2 z-30 w-[calc(100%-2rem)] max-w-[428px] -translate-x-1/2">
+          <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-[460px] -translate-x-1/2 border-t border-[#EAE2D7] bg-[#FAF7F2] px-4 pt-3 pb-3 safe-pb">
             <button
               type="button"
               onClick={() => void handleAskForBill()}
-              className="flex h-[50px] w-full items-center justify-between rounded-[22px] bg-[#241610] px-5 text-white shadow-xl transition-transform active:scale-[0.99]"
+              className="flex min-h-[50px] w-full items-center justify-between rounded-xl bg-[#422316] px-5 text-white shadow-lg transition-transform active:scale-[0.99]"
             >
               <span className="flex items-center gap-2 text-sm font-semibold">
                 <ReceiptText className="h-4 w-4" />
@@ -193,10 +192,12 @@ export function MyOrdersScreen() {
                 {formatEtb(billSummary.outstandingMinor)}
               </span>
             </button>
-          </div>
+            <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] text-[#8D8179]">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Pay at the counter or request for bill when ready
+            </p>
+          </footer>
         )}
-
-        <BottomNav />
       </div>
     </SessionGate>
   );

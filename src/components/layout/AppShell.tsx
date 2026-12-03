@@ -5,8 +5,6 @@ import { useEffect } from 'react';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useCafeStore } from '@/store/cafe-store';
 import { ToastBanner } from '@/components/ui/ToastBanner';
-import { SimulationDrawer } from '@/components/dev/SimulationDrawer';
-import { PwaInstallBanner } from '@/components/pwa/PwaInstallBanner';
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -21,7 +19,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto min-h-[100dvh] w-full max-w-[460px] bg-[#FAF7F2] shadow-xl sm:border-x sm:border-[#E5DDD0]">
       <ServiceWorkerRegister />
       <ToastBanner />
-      <SimulationDrawer />
       {!isOnline && (
         <div
           role="status"
@@ -35,7 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </span>
         </div>
       )}
-      <PwaInstallBanner />
       {children}
     </div>
   );

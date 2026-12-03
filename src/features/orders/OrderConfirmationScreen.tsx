@@ -166,9 +166,12 @@ export function OrderConfirmationScreen({
                 </span>
               </div>
 
-              <div className="mt-3 rounded-[20px] border border-[#EAE2D7] bg-white p-4 shadow-2xs">
+              <Link
+                href={`/read?article=${featuredArticle.slug}`}
+                className="mt-3 block rounded-[20px] border border-[#EAE2D7] bg-white p-4 shadow-2xs transition-colors hover:bg-[#FDFBF8]"
+              >
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#F7DED4] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#9E4939] uppercase">
-                  {featuredArticle.categoryBadge}
+                  ADDIS MUNICIPAL TENDER
                 </span>
                 <h2 className="mt-2.5 text-base leading-snug font-bold text-[#1C1512]">
                   {featuredArticle.title}
@@ -179,13 +182,18 @@ export function OrderConfirmationScreen({
                 <div className="mt-3 flex items-center justify-between border-t border-[#F3ECE2] pt-2.5 text-[11px]">
                   <span className="inline-flex items-center gap-1 font-medium text-[#256D47]">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Curated Roastery Brief
+                    {featuredArticle.isTender
+                      ? 'Verified Public Tender'
+                      : 'Curated Roastery Brief'}
                   </span>
                   <span className="text-[#8D8179]">
+                    {featuredArticle.budgetLabel
+                      ? `${featuredArticle.budgetLabel} • `
+                      : ''}
                     {featuredArticle.readMinutes} min read
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {featuredArticle.hasAudio && featuredArticle.audioPath && (
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-[18px] border border-[#EAE2D7] bg-white p-2.5">

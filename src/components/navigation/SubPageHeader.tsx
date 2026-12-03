@@ -35,7 +35,7 @@ export function SubPageHeader({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[#FAF7F2]/95 px-4 py-3 backdrop-blur-md">
+    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#EFE8DE] bg-[#FAF7F2] px-4 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"

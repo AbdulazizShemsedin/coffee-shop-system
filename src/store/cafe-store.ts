@@ -8,8 +8,17 @@ import {
   calculateBillSummary,
   calculateCartTotals,
 } from '@/features/billing/calculator';
-import { ApiError, cafeApi } from '@/lib/api';
-import { EDITORIAL_ARTICLES, INITIAL_ACTIVE_SESSION, MENU_CATEGORIES, PRODUCTS } from '@/lib/mock/data';
+import { ApiError } from '@/lib/api';
+import {
+  contentService,
+  menuService,
+  orderService,
+  paymentService,
+  qrCodeService,
+  sessionService,
+  staffRequestService,
+  trackingService,
+} from '@/lib/services';
 import {
   BillingMode,
   BillSummary,
@@ -37,9 +46,25 @@ export interface ToastMessage {
   text: string;
 }
 
+const UNINITIALIZED_SESSION: TableSession = {
+  id: '',
+  sessionCode: '',
+  tableNumber: '',
+  branchName: '',
+  status: 'ACTIVE',
+  orderingStatus: 'OPEN',
+  pairingCode: '',
+  serverName: '',
+  serverVerified: false,
+  qrToken: '',
+  startedAt: '',
+  expiresAt: '',
+};
+
 interface CafeStoreState {
   hydrated: boolean;
   initializing: boolean;
+  apiError: string | null;
   session: TableSession;
   categories: MenuCategory[];
   products: Product[];
@@ -79,7 +104,7 @@ interface CafeStoreState {
   setBaristaNote: (note: string) => void;
   clearCart: () => void;
 
-  // Network/service-backed actions
+  // Service-backed actions
   submitOrder: () => Promise<{ ok: boolean; order?: Order; error?: string }>;
   quickTopUpProduct: (product: Product) => Promise<{ ok: boolean; order?: Order; error?: string }>;
   cancelOrder: (orderId: string) => Promise<{ ok: boolean; error?: string }>;
@@ -96,7 +121,7 @@ interface CafeStoreState {
     simulateOutcome?: 'SUCCESS' | 'GATEWAY_TIMEOUT' | 'DECLINED' | 'UNAVAILABLE' | 'PENDING';
   }) => Promise<{ ok: boolean; attempt?: PaymentAttempt; error?: string }>;
 
-  // Staff / Demo simulation actions
+  // Mock-only simulation helpers (reject in API mode)
   staffReopenTable: () => Promise<void>;
   staffCloseSession: () => Promise<void>;
   simulateSessionStatus: (status: TableSessionStatus) => Promise<void>;
@@ -134,10 +159,11 @@ export const useCafeStore = create<CafeStoreState>()(
     (set, get) => ({
       hydrated: false,
       initializing: false,
-      session: INITIAL_ACTIVE_SESSION,
-      categories: MENU_CATEGORIES,
-      products: PRODUCTS,
-      articles: EDITORIAL_ARTICLES,
+      apiError: null,
+      session: UNINITIALIZED_SESSION,
+      categories: [],
+      products: [],
+      articles: [],
       cart: [],
       baristaNote: '',
       favorites: [],
@@ -157,22 +183,23 @@ export const useCafeStore = create<CafeStoreState>()(
 
       initialize: async () => {
         if (get().initializing) return;
-        set({ initializing: true });
+        set({ initializing: true, apiError: null });
         try {
           const [session, catalog, articles, paymentAvailability] = await Promise.all([
-            cafeApi.getCurrentSession(),
-            cafeApi.getMenu(),
-            cafeApi.getEditorialArticles(),
-            cafeApi.getPaymentAvailability(),
+            sessionService.getCurrentSession(),
+            menuService.getCatalog(),
+            contentService.listArticles(),
+            paymentService.getAvailability(),
           ]);
           const [orders, staffRequests, paymentAttempts] = await Promise.all([
-            cafeApi.getOrders(session.id),
-            cafeApi.getStaffRequests(session.id),
-            cafeApi.getPaymentAttempts(session.id),
+            orderService.listForSession(session.id),
+            staffRequestService.list(session.id),
+            paymentService.listAttempts(session.id),
           ]);
           set({
             hydrated: true,
             initializing: false,
+            apiError: null,
             session,
             categories: catalog.categories,
             products: catalog.products,
@@ -182,8 +209,16 @@ export const useCafeStore = create<CafeStoreState>()(
             paymentAvailability,
             paymentAttempts,
           });
-        } catch {
-          set({ hydrated: true, initializing: false });
+        } catch (err) {
+          const msg =
+            err instanceof Error
+              ? err.message
+              : 'Failed to load Buna House session data.';
+          set({
+            hydrated: true,
+            initializing: false,
+            apiError: msg,
+          });
         }
       },
 
@@ -221,7 +256,6 @@ export const useCafeStore = create<CafeStoreState>()(
           return { ok: false, error: msg };
         }
 
-        // Validate required groups & sold-out options
         for (const group of product.customizationGroups) {
           const chosen = selectedOptions.filter((o) => o.groupId === group.id);
           if (group.required && chosen.length === 0) {
@@ -352,7 +386,7 @@ export const useCafeStore = create<CafeStoreState>()(
         set({ isSubmittingOrder: true });
         try {
           const idempotencyKey = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-          const order = await cafeApi.createOrder({
+          const order = await orderService.submit({
             sessionId: session.id,
             idempotencyKey,
             note: baristaNote,
@@ -389,7 +423,7 @@ export const useCafeStore = create<CafeStoreState>()(
         const selectedOptions = getDefaultOptionsForProduct(product);
         try {
           const idempotencyKey = `topup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-          const order = await cafeApi.createOrder({
+          const order = await orderService.submit({
             sessionId: session.id,
             idempotencyKey,
             note: 'Quick table top-up',
@@ -422,7 +456,7 @@ export const useCafeStore = create<CafeStoreState>()(
           return { ok: false, error: msg };
         }
         try {
-          const updated = await cafeApi.cancelOrder(orderId);
+          const updated = await orderService.cancel(orderId);
           set((state) => ({
             orders: state.orders.map((o) => (o.id === updated.id ? updated : o)),
           }));
@@ -444,7 +478,7 @@ export const useCafeStore = create<CafeStoreState>()(
         }
         const { session } = get();
         try {
-          const req = await cafeApi.requestStaffAssistance({
+          const req = await staffRequestService.requestAssistance({
             sessionId: session.id,
             type: 'ASSISTANCE',
             message,
@@ -454,7 +488,7 @@ export const useCafeStore = create<CafeStoreState>()(
           }));
           get().showToast(
             'success',
-            `Attendant notified for Table ${session.tableNumber} (Simulated)`,
+            `Attendant notified for Table ${session.tableNumber}`,
           );
           return { ok: true };
         } catch (err) {
@@ -473,8 +507,8 @@ export const useCafeStore = create<CafeStoreState>()(
         }
         const { session } = get();
         try {
-          const updatedSession = await cafeApi.requestBill(session.id);
-          const staffRequests = await cafeApi.getStaffRequests(session.id);
+          const updatedSession = await sessionService.requestBill(session.id);
+          const staffRequests = await staffRequestService.list(session.id);
           set({ session: updatedSession, staffRequests });
           get().showToast(
             'info',
@@ -496,13 +530,14 @@ export const useCafeStore = create<CafeStoreState>()(
           return { ok: false, error: msg };
         }
         try {
-          const nextSession = await cafeApi.scanQrCode(token);
+          const nextSession = await qrCodeService.validateAndJoin(token);
           const [orders, staffRequests, paymentAttempts] = await Promise.all([
-            cafeApi.getOrders(nextSession.id),
-            cafeApi.getStaffRequests(nextSession.id),
-            cafeApi.getPaymentAttempts(nextSession.id),
+            orderService.listForSession(nextSession.id),
+            staffRequestService.list(nextSession.id),
+            paymentService.listAttempts(nextSession.id),
           ]);
           set({
+            apiError: null,
             session: nextSession,
             orders,
             staffRequests,
@@ -524,7 +559,7 @@ export const useCafeStore = create<CafeStoreState>()(
         set((state) => {
           const exists = state.selectedBillSeats.includes(seat);
           if (exists && state.selectedBillSeats.length === 1) {
-            return state; // keep at least 1 selected
+            return state;
           }
           return {
             selectedBillSeats: exists
@@ -557,7 +592,7 @@ export const useCafeStore = create<CafeStoreState>()(
         set({ isProcessingPayment: true });
         try {
           const idempotencyKey = `pay-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-          const attempt = await cafeApi.initiatePayment({
+          const attempt = await paymentService.initiate({
             sessionId: state.session.id,
             idempotencyKey,
             mode: state.billingMode,
@@ -588,7 +623,7 @@ export const useCafeStore = create<CafeStoreState>()(
       staffReopenTable: async () => {
         const { session } = get();
         try {
-          const updated = await cafeApi.reopenTable(session.id);
+          const updated = await sessionService.reopenTable(session.id);
           set({ session: updated });
           get().showToast('success', `Staff reopened Table ${updated.tableNumber} for ordering.`);
         } catch (err) {
@@ -600,43 +635,47 @@ export const useCafeStore = create<CafeStoreState>()(
 
       staffCloseSession: async () => {
         const { session } = get();
-        const updated = await cafeApi.closeSession(session.id);
+        const updated = await sessionService.closeSession(session.id);
         set({ session: updated });
       },
 
       simulateSessionStatus: async (status) => {
-        if (!cafeApi.simulateSetSessionStatus) return;
-        const updated = await cafeApi.simulateSetSessionStatus(status);
+        const updated = await sessionService.simulateSetStatus(status);
         set({ session: updated });
       },
 
       simulateAdvanceOrder: async (orderId, nextStatus) => {
-        if (!cafeApi.simulateAdvanceOrderStatus) return;
-        const updated = await cafeApi.simulateAdvanceOrderStatus(orderId, nextStatus);
+        const updated = await trackingService.advanceStage(orderId, nextStatus);
         set((state) => ({
           orders: state.orders.map((o) => (o.id === updated.id ? updated : o)),
         }));
       },
 
       simulateVerifyOrder: async (orderId) => {
-        if (!cafeApi.simulateVerifyOrder) return;
-        const updated = await cafeApi.simulateVerifyOrder(orderId);
+        const updated = await trackingService.verifyOrder(orderId);
         set((state) => ({
           orders: state.orders.map((o) => (o.id === updated.id ? updated : o)),
         }));
       },
 
       simulateSetPaymentAvailability: async (avail) => {
-        if (!cafeApi.simulateSetPaymentAvailability) return;
-        const next = await cafeApi.simulateSetPaymentAvailability(avail);
+        const next = await paymentService.setMockAvailability(avail);
         set({ paymentAvailability: next });
       },
 
       resetDemo: async () => {
-        if (!cafeApi.simulateResetDemo) return;
-        const session = await cafeApi.simulateResetDemo();
+        const [session, catalog, articles] = await Promise.all([
+          sessionService.resetDemo(),
+          menuService.getCatalog(),
+          contentService.listArticles(),
+        ]);
         set({
+          hydrated: true,
+          apiError: null,
           session,
+          categories: catalog.categories,
+          products: catalog.products,
+          articles,
           cart: [],
           baristaNote: '',
           orders: [],
@@ -650,7 +689,6 @@ export const useCafeStore = create<CafeStoreState>()(
           selectedPaymentMethod: 'TELEBIRR',
           selectedPaymentChannel: 'ONLINE',
         });
-        get().showToast('info', 'Table T12 session reset to fresh active state.');
       },
     }),
     {

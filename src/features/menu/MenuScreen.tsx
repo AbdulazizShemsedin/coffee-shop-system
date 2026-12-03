@@ -37,11 +37,15 @@ function EditorialMenuRow({
   const isDisabled = product.isSoldOut || isOrderingPaused;
 
   const textBlock = (
-    <div className={`min-w-0 flex-1 ${product.isSoldOut ? 'opacity-45' : ''}`}>
+    <div
+      className={`min-w-0 ${imageSide === 'left' ? 'pl-1' : 'pr-1'} ${
+        product.isSoldOut ? 'opacity-45' : ''
+      }`}
+    >
       {product.hasBeanBadge && <CoffeeBeansAccent />}
       <Link href={`/menu/${product.slug}`} className="block">
         <h3
-          className={`font-serif-editorial text-[23px] leading-[1.1] font-bold tracking-tight text-[#1C1512] ${
+          className={`font-serif-editorial text-[23px] leading-[1.08] font-bold tracking-tight text-[#1C1512] ${
             product.slug === 'buna-traditional' ? 'italic' : ''
           }`}
         >
@@ -49,7 +53,7 @@ function EditorialMenuRow({
         </h3>
       </Link>
       {showDescription && product.description && (
-        <p className="mt-1.5 max-w-[195px] text-[12px] leading-snug text-[#6F635B]">
+        <p className="mt-1.5 text-[12px] leading-snug text-[#6F635B]">
           {product.description}
         </p>
       )}
@@ -89,19 +93,21 @@ function EditorialMenuRow({
   const imageBlock = (
     <Link
       href={`/menu/${product.slug}`}
-      className="relative h-[136px] w-[136px] shrink-0 sm:h-[144px] sm:w-[144px]"
+      className={`relative h-[138px] w-[138px] sm:h-[148px] sm:w-[148px] ${
+        imageSide === 'right' ? 'justify-self-end' : 'justify-self-start'
+      }`}
     >
       <Image
         src={product.imagePath}
         alt={product.name}
         fill
-        sizes="144px"
+        sizes="148px"
         className={`object-contain ${
           product.isSoldOut ? 'opacity-45 grayscale' : ''
         }`}
       />
       {product.isSoldOut && (
-        <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ECEAE6]/95 px-3 py-1 text-[10px] font-bold tracking-wider text-[#4F4742] uppercase shadow-xs">
+        <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ECEAE6] px-3 py-1 text-[10px] font-bold tracking-wider text-[#4F4742] uppercase shadow-xs">
           SOLD OUT
         </span>
       )}
@@ -111,7 +117,7 @@ function EditorialMenuRow({
   return (
     <article
       data-testid={`menu-item-${product.slug}`}
-      className="relative z-10 flex items-center justify-between gap-3 py-1"
+      className="relative z-10 grid grid-cols-2 items-center gap-3 py-1"
     >
       {imageSide === 'left' ? (
         <>
@@ -222,6 +228,12 @@ export function MenuScreen() {
     }
   };
 
+  const showJuiceSection = activeCategorySlug === 'juice-spris';
+  const showBreakfastSection = activeCategorySlug === 'breakfast';
+  const showCoffeeSections = activeCategorySlug === 'coffee';
+  const showTeaSections =
+    activeCategorySlug === 'coffee' || activeCategorySlug === 'tea';
+
   return (
     <SessionGate>
       <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F2] pb-[176px]">
@@ -289,9 +301,9 @@ export function MenuScreen() {
 
               <Link
                 href={`/menu/${weeklySpecial.slug}`}
-                className="relative mt-3 block overflow-visible rounded-[22px] border border-[#EBDCC9] bg-gradient-to-br from-[#FDF8F1] via-[#F9EFE3] to-[#F3E2D0] p-4 shadow-sm transition-transform active:scale-[0.99]"
+                className="relative mt-3 block rounded-[22px] border border-[#EBDCC9] bg-gradient-to-br from-[#FDF8F1] via-[#F9EFE3] to-[#F3E2D0] p-4 shadow-sm transition-transform active:scale-[0.99]"
               >
-                <div className="grid grid-cols-[1.05fr_0.95fr] items-center gap-1">
+                <div className="grid grid-cols-[1.08fr_0.92fr] items-center gap-2">
                   <div className="space-y-2 pr-1">
                     <span className="inline-flex h-6 w-10 items-center justify-center rounded-full bg-[#241914] text-[#F7EFE6]">
                       <Star className="h-3 w-3 fill-current" aria-hidden="true" />
@@ -312,12 +324,12 @@ export function MenuScreen() {
                     </p>
                   </div>
 
-                  <div className="relative -my-2 -mr-2 h-44 w-full">
+                  <div className="relative h-44 w-full">
                     <Image
                       src={weeklySpecial.imagePath}
                       alt={weeklySpecial.name}
                       fill
-                      sizes="180px"
+                      sizes="170px"
                       className="object-contain drop-shadow-md"
                       priority
                     />
@@ -327,11 +339,11 @@ export function MenuScreen() {
             </section>
           )}
 
-          {/* Category Filter Pills */}
+          {/* Category Filter Pills — solid opaque background so scrolled items never bleed through */}
           <div
             role="tablist"
             aria-label="Menu categories"
-            className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto bg-[#FAF7F2]/95 px-4 py-2.5 backdrop-blur-md"
+            className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto bg-[#FAF7F2] px-4 py-2.5"
           >
             {categories.map((cat) => {
               const active = cat.slug === activeCategorySlug && !searchQuery;
@@ -384,222 +396,232 @@ export function MenuScreen() {
           ) : (
             <div className="space-y-0">
               {/* 1. HOT COFFEE CLASSICS (Clean asymmetric rows on #FAF7F2 cream) */}
-              <section
-                id="section-coffee"
-                ref={(el) => {
-                  sectionRefs.current['coffee'] = el;
-                }}
-                aria-label="Hot Coffee"
-                className="space-y-6 px-5 pt-2 pb-7"
-              >
-                {hotCoffeeItems.map((product, idx) => (
-                  <EditorialMenuRow
-                    key={product.id}
-                    product={product}
-                    imageSide={idx % 2 === 0 ? 'right' : 'left'}
-                    isOrderingPaused={isOrderingPaused}
-                    showDescription={false}
-                  />
-                ))}
-              </section>
+              {showCoffeeSections && (
+                <>
+                  <section
+                    id="section-coffee"
+                    ref={(el) => {
+                      sectionRefs.current['coffee'] = el;
+                    }}
+                    aria-label="Hot Coffee"
+                    className="space-y-6 px-5 pt-2 pb-7"
+                  >
+                    {hotCoffeeItems.map((product, idx) => (
+                      <EditorialMenuRow
+                        key={product.id}
+                        product={product}
+                        imageSide={idx % 2 === 0 ? 'right' : 'left'}
+                        isOrderingPaused={isOrderingPaused}
+                        showDescription={false}
+                      />
+                    ))}
+                  </section>
 
-              {/* 2. CHILLED & CRAFTED — ICED COFFEE SELECTION (Diagonal peach split) */}
-              <section
-                aria-label="Iced Coffee Selection"
-                className="relative overflow-hidden px-5 pt-5 pb-8"
-              >
-                {/* Diagonal peach background sweep */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[#F4E6D9]"
-                  style={{
-                    clipPath: 'polygon(100% 0, 100% 100%, 0 100%, 0 58%)',
+                  {/* 2. CHILLED & CRAFTED — ICED COFFEE SELECTION (Diagonal peach split) */}
+                  <section
+                    aria-label="Iced Coffee Selection"
+                    className="relative overflow-hidden px-5 pt-5 pb-8"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[#F4E6D9]"
+                      style={{
+                        clipPath: 'polygon(100% 0, 100% 100%, 0 100%, 0 58%)',
+                      }}
+                    />
+
+                    <div className="relative z-10 border-t border-[#E6DDD1] pt-4">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
+                          CHILLED &amp; CRAFTED
+                        </span>
+                        <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
+                          16 oz Chilled
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
+                        <span className="font-bold">ICED </span>
+                        <span className="font-serif-editorial italic font-normal text-[#3B5943]">
+                          Coffee Selection
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="relative z-10 mt-6 space-y-6">
+                      {icedCoffeeItems.map((product, idx) => (
+                        <EditorialMenuRow
+                          key={product.id}
+                          product={product}
+                          imageSide={idx % 2 === 0 ? 'left' : 'right'}
+                          isOrderingPaused={isOrderingPaused}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                </>
+              )}
+
+              {/* 3. HOT TEAS & 4. ICED FRUIT TEAS */}
+              {showTeaSections && (
+                <>
+                  <section
+                    id="section-tea"
+                    ref={(el) => {
+                      sectionRefs.current['tea'] = el;
+                    }}
+                    aria-label="Hot Teas"
+                    className="bg-[#F6ECE1] px-5 pt-5 pb-8"
+                  >
+                    <div className="border-t border-[#E6DDD1] pt-4">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
+                          ARTISANAL &amp; HERBAL
+                        </span>
+                        <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
+                          Steeped to Order
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
+                        <span className="font-bold">HOT </span>
+                        <span className="font-serif-editorial italic font-normal text-[#3B5943]">
+                          Tea Selection
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="mt-6 space-y-6">
+                      {hotTeaItems.map((product, idx) => (
+                        <EditorialMenuRow
+                          key={product.id}
+                          product={product}
+                          imageSide={idx % 2 === 0 ? 'right' : 'left'}
+                          isOrderingPaused={isOrderingPaused}
+                        />
+                      ))}
+                    </div>
+                  </section>
+
+                  <section
+                    aria-label="Iced Fruit Teas"
+                    className="relative overflow-hidden bg-[#FAF7F2] px-5 pt-5 pb-8"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[#F6ECE1]"
+                      style={{
+                        clipPath: 'polygon(0 0, 100% 0, 100% 24%, 0 76%)',
+                      }}
+                    />
+
+                    <div className="relative z-10 border-t border-[#E6DDD1] pt-4">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
+                          REFRESHING &amp; FRUITY
+                        </span>
+                        <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
+                          16 oz Chilled
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
+                        <span className="font-bold">ICED </span>
+                        <span className="font-serif-editorial italic font-normal text-[#3B5943]">
+                          Fruit Teas
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="relative z-10 mt-6 space-y-6">
+                      {icedTeaItems.map((product, idx) => (
+                        <EditorialMenuRow
+                          key={product.id}
+                          product={product}
+                          imageSide={idx % 2 === 0 ? 'left' : 'right'}
+                          isOrderingPaused={isOrderingPaused}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                </>
+              )}
+
+              {/* 5. JUICE & SPRIS (shown when Juice & Spris pill is selected) */}
+              {showJuiceSection && (
+                <section
+                  id="section-juice-spris"
+                  ref={(el) => {
+                    sectionRefs.current['juice-spris'] = el;
                   }}
-                />
-
-                <div className="relative z-10 border-t border-[#E6DDD1] pt-4">
+                  aria-label="Juice and Spris"
+                  className="bg-[#FAF7F2] px-5 pt-4 pb-8"
+                >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
-                      CHILLED &amp; CRAFTED
+                      FRESH PRESSED
                     </span>
                     <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
-                      16 oz Chilled
+                      Seasonal Fruit
                     </span>
                   </div>
                   <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
-                    <span className="font-bold">ICED </span>
+                    <span className="font-bold">JUICE &amp; </span>
                     <span className="font-serif-editorial italic font-normal text-[#3B5943]">
-                      Coffee Selection
+                      Spris Selection
                     </span>
                   </h2>
-                </div>
-
-                <div className="relative z-10 mt-6 space-y-6">
-                  {icedCoffeeItems.map((product, idx) => (
-                    <EditorialMenuRow
-                      key={product.id}
-                      product={product}
-                      imageSide={idx % 2 === 0 ? 'left' : 'right'}
-                      isOrderingPaused={isOrderingPaused}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* 3. HOT TEAS (Warm pale peach continuous flow with section header matching video) */}
-              <section
-                id="section-tea"
-                ref={(el) => {
-                  sectionRefs.current['tea'] = el;
-                }}
-                aria-label="Hot Teas"
-                className="bg-[#F6ECE1] px-5 pt-5 pb-8"
-              >
-                <div className="border-t border-[#E6DDD1] pt-4">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
-                      ARTISANAL &amp; HERBAL
-                    </span>
-                    <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
-                      Steeped to Order
-                    </span>
+                  <div className="mt-6 space-y-6">
+                    {juiceItems.map((product, idx) => (
+                      <EditorialMenuRow
+                        key={product.id}
+                        product={product}
+                        imageSide={idx % 2 === 0 ? 'right' : 'left'}
+                        isOrderingPaused={isOrderingPaused}
+                      />
+                    ))}
                   </div>
-                  <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
-                    <span className="font-bold">HOT </span>
-                    <span className="font-serif-editorial italic font-normal text-[#3B5943]">
-                      Tea Selection
-                    </span>
-                  </h2>
-                </div>
+                </section>
+              )}
 
-                <div className="mt-6 space-y-6">
-                  {hotTeaItems.map((product, idx) => (
-                    <EditorialMenuRow
-                      key={product.id}
-                      product={product}
-                      imageSide={idx % 2 === 0 ? 'left' : 'right'}
-                      isOrderingPaused={isOrderingPaused}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* 4. REFRESHING & FRUITY — ICED FRUIT TEAS (Diagonal peach-to-cream sweep) */}
-              <section
-                aria-label="Iced Fruit Teas"
-                className="relative overflow-hidden bg-[#FAF7F2] px-5 pt-5 pb-8"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[#F6ECE1]"
-                  style={{
-                    clipPath: 'polygon(0 0, 100% 0, 100% 24%, 0 76%)',
+              {/* 6. BREAKFAST (shown when Breakfast pill is selected) */}
+              {showBreakfastSection && (
+                <section
+                  id="section-breakfast"
+                  ref={(el) => {
+                    sectionRefs.current['breakfast'] = el;
                   }}
-                />
-
-                <div className="relative z-10 border-t border-[#E6DDD1] pt-4">
+                  aria-label="Breakfast and Bakery"
+                  className="bg-[#FAF7F2] px-5 pt-4 pb-10"
+                >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
-                      REFRESHING &amp; FRUITY
+                      MORNING TABLE
                     </span>
                     <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
-                      16 oz Chilled
+                      Artisan Kitchen
                     </span>
                   </div>
                   <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
-                    <span className="font-bold">ICED </span>
+                    <span className="font-bold">MORNING </span>
                     <span className="font-serif-editorial italic font-normal text-[#3B5943]">
-                      Fruit Teas
+                      Breakfast &amp; Bakery
                     </span>
                   </h2>
-                </div>
-
-                <div className="relative z-10 mt-6 space-y-6">
-                  {icedTeaItems.map((product, idx) => (
-                    <EditorialMenuRow
-                      key={product.id}
-                      product={product}
-                      imageSide={idx % 2 === 0 ? 'left' : 'right'}
-                      isOrderingPaused={isOrderingPaused}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* 5. JUICE & SPRIS */}
-              <section
-                id="section-juice-spris"
-                ref={(el) => {
-                  sectionRefs.current['juice-spris'] = el;
-                }}
-                aria-label="Juice and Spris"
-                className="border-t border-[#EAE2D7] bg-[#FAF7F2] px-5 pt-6 pb-8"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
-                    FRESH PRESSED
-                  </span>
-                  <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
-                    Seasonal Fruit
-                  </span>
-                </div>
-                <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
-                  <span className="font-bold">JUICE &amp; </span>
-                  <span className="font-serif-editorial italic font-normal text-[#3B5943]">
-                    Spris Selection
-                  </span>
-                </h2>
-                <div className="mt-6 space-y-6">
-                  {juiceItems.map((product, idx) => (
-                    <EditorialMenuRow
-                      key={product.id}
-                      product={product}
-                      imageSide={idx % 2 === 0 ? 'right' : 'left'}
-                      isOrderingPaused={isOrderingPaused}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* 6. BREAKFAST & BAKERY */}
-              <section
-                id="section-breakfast"
-                ref={(el) => {
-                  sectionRefs.current['breakfast'] = el;
-                }}
-                aria-label="Breakfast and Bakery"
-                className="border-t border-[#EAE2D7] bg-[#F6ECE1]/60 px-5 pt-6 pb-10"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#4E5A4F] uppercase">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#3B6B4B]" />
-                    MORNING TABLE
-                  </span>
-                  <span className="rounded-full bg-[#EFE7DC] px-2.5 py-0.5 text-[10px] font-semibold text-[#4B423D]">
-                    Artisan Kitchen
-                  </span>
-                </div>
-                <h2 className="mt-1.5 text-[24px] leading-tight tracking-tight text-[#1C1512]">
-                  <span className="font-bold">MORNING </span>
-                  <span className="font-serif-editorial italic font-normal text-[#3B5943]">
-                    Breakfast &amp; Bakery
-                  </span>
-                </h2>
-                <div className="mt-6 space-y-6">
-                  {breakfastItems.map((product, idx) => (
-                    <EditorialMenuRow
-                      key={product.id}
-                      product={product}
-                      imageSide={idx % 2 === 0 ? 'left' : 'right'}
-                      isOrderingPaused={isOrderingPaused}
-                    />
-                  ))}
-                </div>
-              </section>
+                  <div className="mt-6 space-y-6">
+                    {breakfastItems.map((product, idx) => (
+                      <EditorialMenuRow
+                        key={product.id}
+                        product={product}
+                        imageSide={idx % 2 === 0 ? 'left' : 'right'}
+                        isOrderingPaused={isOrderingPaused}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </main>

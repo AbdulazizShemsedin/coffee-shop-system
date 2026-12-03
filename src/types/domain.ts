@@ -223,10 +223,18 @@ export interface PaymentAttempt {
   createdAt: string;
 }
 
+export interface TenderProcurementMetric {
+  label: string;
+  value: string;
+  sublabel: string;
+  highlight?: boolean;
+}
+
 export interface EditorialArticle {
   id: string;
   slug: string;
   categoryBadge: string;
+  filterCategory: 'Tenders' | 'Politics' | 'Health' | 'Podcasts';
   title: string;
   subtitle: string;
   summary: string;
@@ -237,6 +245,25 @@ export interface EditorialArticle {
   audioTitle?: string;
   audioDurationLabel?: string;
   audioPath?: string;
+  // Optional Tender / Gazette detail fields matching Figma Tender Detail & Explore screens
+  isTender?: boolean;
+  closingLabel?: string;
+  publisher?: string;
+  budgetLabel?: string;
+  publishedDate?: string;
+  tenderRef?: string;
+  imageCaption?: string;
+  sectionHeading?: string;
+  procurementData?: TenderProcurementMetric[];
+  quote?: string;
+  quoteAuthor?: string;
+  criteria?: string[];
+  dossier?: {
+    title: string;
+    meta: string;
+    summary: string;
+    submissionBox: string;
+  };
 }
 
 export interface ApiErrorPayload {

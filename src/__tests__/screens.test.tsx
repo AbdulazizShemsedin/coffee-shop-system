@@ -2,10 +2,16 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionExceptionScreen } from '@/components/sessions/SessionExceptionScreen';
 import { BillScreen } from '@/features/billing/BillScreen';
+import { ReadScreen } from '@/features/content/ReadScreen';
 import { MenuScreen } from '@/features/menu/MenuScreen';
 import { PaymentFailedScreen } from '@/features/payments/PaymentFailedScreen';
 import { ProductDetailScreen } from '@/features/products/ProductDetailScreen';
-import { INITIAL_ACTIVE_SESSION, MENU_CATEGORIES, PRODUCTS } from '@/lib/mock/data';
+import {
+  EDITORIAL_ARTICLES,
+  INITIAL_ACTIVE_SESSION,
+  MENU_CATEGORIES,
+  PRODUCTS,
+} from '@/lib/mock/data';
 import { useCafeStore } from '@/store/cafe-store';
 
 const mockPush = vi.fn();
@@ -47,6 +53,7 @@ describe('Buna House UI & Exceptional State Screens', () => {
       session: { ...INITIAL_ACTIVE_SESSION },
       categories: MENU_CATEGORIES,
       products: PRODUCTS,
+      articles: EDITORIAL_ARTICLES,
       cart: [],
       orders: [],
       paymentAttempts: [],
@@ -217,5 +224,25 @@ describe('Buna House UI & Exceptional State Screens', () => {
     expect(screen.getByTestId('failed-outstanding-balance')).toHaveTextContent(
       '300.00 ETB',
     );
+  });
+
+  it('renders Explore / Read screen and opens Tender Detail with procurement metrics', () => {
+    render(<ReadScreen />);
+    expect(screen.getByText(/Explore Today's/i)).toBeInTheDocument();
+    expect(screen.getByText("Today's Article")).toBeInTheDocument();
+    expect(
+      screen.getByText('MORNING PODCASTS & AUDIO BRIEFS'),
+    ).toBeInTheDocument();
+
+    const tenderCard = screen.getAllByRole('button', {
+      name: /Addis Ababa Municipal Tenders 2026/i,
+    })[0]!;
+    fireEvent.click(tenderCard);
+
+    expect(screen.getByText('Key Procurement Data')).toBeInTheDocument();
+    expect(screen.getByText('Mandatory Submission Criteria')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Download RFP Document/i }),
+    ).toBeInTheDocument();
   });
 });

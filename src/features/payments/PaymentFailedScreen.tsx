@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Coffee, ReceiptText, RefreshCw, Unplug } from 'lucide-react';
 import { SessionGate } from '@/components/sessions/SessionGate';
 import { useBillSummary } from '@/hooks/use-bill-summary';
+import { STATE_ILLUSTRATION_MAP } from '@/lib/assets/catalog-assets';
 import { formatEtb } from '@/lib/formatting/currency';
 import { useCafeStore } from '@/store/cafe-store';
 
@@ -57,7 +58,7 @@ export function PaymentFailedScreen() {
 
           <div className="relative mt-6 h-44 w-56">
             <Image
-              src="/images/states/payment-failed-cable.png"
+              src={STATE_ILLUSTRATION_MAP.paymentFailed}
               alt="Disconnected payment terminal cable illustration"
               fill
               sizes="224px"
