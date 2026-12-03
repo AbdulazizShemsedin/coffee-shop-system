@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #FAF7F2;
+  --bg-surface: #FFFFFF;
+  --bg-soft: #F6EFE6;
+  --bg-blush: #FBF1EF;
+  --brand-espresso: #1C1512;
+  --brand-espresso-soft: #2B201B;
+  --brand-paused: #2A1A14;
+  --brand-forest: #0F3D2E;
+  --brand-forest-accent: #18503D;
+  --seat-terracotta: #C86D51;
+  --seat-sage: #5E8C61;
+  --seat-rose: #D47A92;
+  --seat-slate: #2B7BBB;
+  --text-primary: #1C1512;
+  --text-secondary: #6F635B;
+  --text-muted: #9B8E85;
+  --border-subtle: #EAE2D7;
+  --danger-text: #B83A3A;
+  --danger-bg: #FDF0F0;
+  --danger-border: #F3C8C8;
+  --success-text: #256D47;
+  --success-bg: #EAF4EE;
+  --app-max-width: 460px;
+  --bottom-nav-height: 72px;
+}
+
+@layer base {
+  html {
+    background-color: #EFE9DF;
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

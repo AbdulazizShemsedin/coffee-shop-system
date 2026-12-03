@@ -1,0 +1,194 @@
+openapi: 3.1.0
+info:
+  title: Buna House Table Ordering API
+  version: 1.0.0
+  description: Backend-ready contract for Buna House specialty coffee table-ordering PWA.
+servers:
+  - url: https://api.bunahouse.example/api/v1
+    description: Future production backend
+paths:
+  /sessions/current:
+    get:
+      summary: Retrieve current table session
+      responses:
+        '200':
+          description: Active or exceptional table session state
+  /sessions/scan:
+    post:
+      summary: Validate QR token and resolve table session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qrToken]
+              properties:
+                qrToken:
+                  type: string
+      responses:
+        '200':
+          description: Valid active table session
+        '404':
+          description: Invalid or rotated QR token
+        '410':
+          description: Expired or ended session
+  /sessions/{sessionId}/request-bill:
+    post:
+      summary: Request bill and pause table ordering
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Session moved to BILL_REQUESTED
+  /sessions/{sessionId}/reopen:
+    post:
+      summary: Staff action to reopen table ordering
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Session restored to ACTIVE
+  /menu:
+    get:
+      summary: Retrieve menu categories and products
+      responses:
+        '200':
+          description: Full menu catalog
+  /menu/products/{slug}:
+    get:
+      summary: Retrieve product details and customization groups
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product specification
+  /sessions/{sessionId}/orders:
+    get:
+      summary: List orders for a table session
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Session orders
+    post:
+      summary: Submit a new table order
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Created order with pairing code
+        '409':
+          description: Ordering paused or closed
+  /orders/{orderId}:
+    get:
+      summary: Retrieve order details and status
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order detail
+  /orders/{orderId}/cancel:
+    post:
+      summary: Cancel an eligible order (WAITING or PLACED)
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cancelled order
+        '409':
+          description: Order already preparing or served
+  /sessions/{sessionId}/staff-requests:
+    post:
+      summary: Request staff assistance at table
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Assistance request logged
+  /sessions/{sessionId}/bill:
+    get:
+      summary: Retrieve itemized bill (full table or filtered by seat colors)
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: seats
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Computed billing summary
+  /payments/availability:
+    get:
+      summary: Retrieve online payment gateway availability
+      responses:
+        '200':
+          description: Provider availability status
+  /sessions/{sessionId}/payments:
+    post:
+      summary: Create payment request
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Payment attempt created
+        '503':
+          description: Online payment temporarily unavailable
+  /payments/{paymentId}/confirm:
+    post:
+      summary: Confirm or reconcile payment attempt
+      parameters:
+        - in: path
+          name: paymentId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Finalized or pending verification payment state
+  /content/articles:
+    get:
+      summary: Retrieve Digital Gazettes & Culture articles
+      responses:
+        '200':
+          description: Editorial articles
